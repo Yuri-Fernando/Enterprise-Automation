@@ -121,52 +121,26 @@ versão em [`CHANGELOG.md`](CHANGELOG.md).
 
 ## 🏗️ Arquitetura
 
-```text
-                        GitHub
-                          │
-                    Pull Request
-                          │
-                          ▼
-                  GitHub Actions (7 workflows)
-     ┌──────────┬──────────┼──────────┬──────────┐
-     │          │          │          │          │
-terraform-ci  security-  policy-   trivy-sbom  python/powershell
-(fmt/validate/  scan     gate      (Trivy +       -tests
-   plan)      (checkov/  (OPA/       SBOM)
-              tflint)    Kyverno)
-                          │
-                          ▼
-                    Terraform Apply *
-                          │
-                          ▼
-                    AWS            GCP (módulo validado)
-          ┌───────────────┼────────────────┐
-          │               │                │
-         VPC             EC2              RDS
-          │               │                │
-     Subnets/SG      Linux/Windows       MySQL
-                          │
-                ┌─────────┴─────────┐
-                ▼                   ▼
-             Ansible            PowerShell
-                │                   │
-                └─────────┬─────────┘
-                          ▼
-              Automation Controller (Python)
-                          │
-          ┌───────────────┼────────────────┐
-          ▼               ▼                ▼
-    Health Check      Inventory        Remediation
-   (self-healing)      (boto3)       (local/Ansible/PS)
-          │                                 │
-          └────────────────┬────────────────┘
-                            ▼
-                 MySQL (execuções/incidentes)
-                            │
-              ┌─────────────┼─────────────┐
-              ▼                           ▼
-    Dashboard (Bootstrap/Chart.js)   Observability stack
-                                    (Prometheus/Grafana/Loki)
+```mermaid
+flowchart TB
+    PR["GitHub · Pull Request"] --> GA
+    subgraph GA["GitHub Actions — 7 workflows"]
+        direction LR
+        TF["terraform-ci<br/>fmt · validate · plan"] ~~~ SEC["security-scan<br/>checkov · tflint"] ~~~ POL["policy-gate<br/>OPA · Kyverno"] ~~~ TRV["trivy-sbom"] ~~~ TST["python / powershell tests"]
+    end
+    GA --> APPLY["Terraform Apply *"]
+    APPLY --> AWS
+    APPLY --> GCP["GCP<br/>módulo validado"]
+    subgraph AWS["AWS"]
+        direction LR
+        VPC["VPC<br/>Subnets / SG"] ~~~ EC2["EC2<br/>Linux / Windows"] ~~~ RDS[("RDS MySQL")]
+    end
+    EC2 --> ANS["Ansible"] & PS["PowerShell"]
+    ANS & PS --> CTRL["Automation Controller (Python)"]
+    CTRL --> HC["Health Check<br/>self-healing"] & INV["Inventory<br/>boto3"] & REM["Remediation<br/>local · Ansible · PS"]
+    HC & REM --> DB[("MySQL<br/>execuções e incidentes")]
+    DB --> DASH["Dashboard<br/>Bootstrap · Chart.js"]
+    DB --> OBS["Observability<br/>Prometheus · Grafana · Loki"]
 ```
 
 `*` `terraform apply` é uma etapa manual/deliberada (gera custo real). Por
