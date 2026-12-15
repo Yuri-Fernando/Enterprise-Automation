@@ -199,18 +199,19 @@ padrão o CI roda apenas `fmt`, `validate`, `plan` e os scanners.
 
 Fluxo ponta a ponta reproduzido de verdade (notebook `05_self_healing_incident.ipynb` + chaos tests):
 
-```text
-Processo derrubado (kill real)
-      ↓
-service_check detecta falha
-      ↓
-Diagnóstico (disco + CPU/RAM)
-      ↓
-Remediação (restart_local_process / Ansible / PowerShell)
-      ↓
-Validação (HTTP 200 real)
-      ↓
-Incidente gerado (MTTR calculado, INSERT SQL pronto)
+```mermaid
+flowchart TB
+    n0["Processo derrubado<br/>kill real"]
+    n1["service_check detecta falha"]
+    n2["Diagnóstico<br/>disco + CPU/RAM"]
+    n3["Remediação<br/>restart_local_process · Ansible · PowerShell"]
+    n4["Validação<br/>HTTP 200 real"]
+    n5["Incidente gerado<br/>MTTR calculado · INSERT SQL pronto"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
 ```
 
 ---
@@ -335,19 +336,29 @@ repositório.
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-Hoje: código completo, validado localmente, nunca aplicado contra nuvem real
-      ↓
-terraform apply real (dev) — infraestrutura AWS provisionada de verdade
-      ↓
-CI rodando terraform plan automaticamente via OIDC (sem secrets estáticos)
-      ↓
-Dashboard plugado numa API real (hoje consome data.example.json)
-      ↓
-Cluster Kubernetes real consumindo os manifests/Helm/GitOps já versionados
-      ↓
-Multi-cloud real (GCP) além do módulo validado
+```mermaid
+flowchart TB
+    n0["Hoje: validado localmente"]
+    n1["terraform apply real (dev)"]
+    n2["CI com terraform plan via OIDC"]
+    n3["Dashboard com API real"]
+    n4["Kubernetes real"]
+    n5["Multi-cloud real (GCP)"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
 ```
+
+| Etapa | Detalhe |
+|---|---|
+| Hoje | Código completo, validado localmente, nunca aplicado contra nuvem real |
+| terraform apply | `terraform apply` real (dev): infraestrutura AWS provisionada de verdade |
+| CI | CI rodando `terraform plan` automaticamente via OIDC (sem secrets estáticos) |
+| Dashboard | Dashboard plugado numa API real (hoje consome `data.example.json`) |
+| Kubernetes | Cluster Kubernetes real consumindo os manifests/Helm/GitOps já versionados |
+| Multi-cloud | Multi-cloud real (GCP) além do módulo validado |
 
 ---
 
