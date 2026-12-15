@@ -122,25 +122,14 @@ versão em [`CHANGELOG.md`](CHANGELOG.md).
 ## 🏗️ Arquitetura
 
 ```mermaid
-flowchart TB
-    PR["GitHub · Pull Request"] --> GA
-    subgraph GA["GitHub Actions — 7 workflows"]
-        direction LR
-        TF["terraform-ci<br/>fmt · validate · plan"] ~~~ SEC["security-scan<br/>checkov · tflint"] ~~~ POL["policy-gate<br/>OPA · Kyverno"] ~~~ TRV["trivy-sbom"] ~~~ TST["python / powershell tests"]
-    end
-    GA --> APPLY["Terraform Apply *"]
-    APPLY --> AWS
-    APPLY --> GCP["GCP<br/>módulo validado"]
-    subgraph AWS["AWS"]
-        direction LR
-        VPC["VPC<br/>Subnets / SG"] ~~~ EC2["EC2<br/>Linux / Windows"] ~~~ RDS[("RDS MySQL")]
-    end
-    EC2 --> ANS["Ansible"] & PS["PowerShell"]
-    ANS & PS --> CTRL["Automation Controller (Python)"]
-    CTRL --> HC["Health Check<br/>self-healing"] & INV["Inventory<br/>boto3"] & REM["Remediation<br/>local · Ansible · PS"]
-    HC & REM --> DB[("MySQL<br/>execuções e incidentes")]
-    DB --> DASH["Dashboard<br/>Bootstrap · Chart.js"]
-    DB --> OBS["Observability<br/>Prometheus · Grafana · Loki"]
+flowchart LR
+    PR["Pull Request"] --> GA["GitHub Actions<br/>7 workflows<br/>terraform · checkov · OPA · trivy"]
+    GA --> TF["Terraform Apply"]
+    TF --> CLOUD["AWS: VPC · EC2 · RDS<br/>GCP: módulo validado"]
+    CLOUD --> CFG["Ansible · PowerShell"]
+    CFG --> CTRL["Automation Controller<br/>health · inventory · remediation"]
+    CTRL --> DB[("MySQL<br/>execuções e incidentes")]
+    DB --> VIS["Dashboard · Prometheus<br/>Grafana · Loki"]
 ```
 
 `*` `terraform apply` é uma etapa manual/deliberada (gera custo real). Por
