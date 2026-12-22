@@ -163,18 +163,8 @@ padrão o CI roda apenas `fmt`, `validate`, `plan` e os scanners.
 Fluxo ponta a ponta reproduzido de verdade (notebook `05_self_healing_incident.ipynb` + chaos tests):
 
 ```mermaid
-flowchart TB
-    n0["Processo derrubado<br/>kill real"]
-    n1["service_check detecta falha"]
-    n2["Diagnóstico<br/>disco + CPU/RAM"]
-    n3["Remediação<br/>restart_local_process · Ansible · PowerShell"]
-    n4["Validação<br/>HTTP 200 real"]
-    n5["Incidente gerado<br/>MTTR calculado · INSERT SQL pronto"]
-    n0 --> n1
-    n1 --> n2
-    n2 --> n3
-    n3 --> n4
-    n4 --> n5
+flowchart LR
+    n0["Processo derrubado<br/>kill real"] --> n1["service_check detecta falha"] --> n2["Diagnóstico<br/>disco + CPU/RAM"] --> n3["Remediação<br/>restart_local_process · Ansible · PowerShell"] --> n4["Validação<br/>HTTP 200 real"] --> n5["Incidente gerado<br/>MTTR calculado · INSERT SQL pronto"]
 ```
 
 ---
@@ -300,18 +290,8 @@ repositório.
 ## 🔭 Visão de Longo Prazo
 
 ```mermaid
-flowchart TB
-    n0["Hoje: validado localmente"]
-    n1["terraform apply real (dev)"]
-    n2["CI com terraform plan via OIDC"]
-    n3["Dashboard com API real"]
-    n4["Kubernetes real"]
-    n5["Multi-cloud real (GCP)"]
-    n0 --> n1
-    n1 --> n2
-    n2 --> n3
-    n3 --> n4
-    n4 --> n5
+flowchart LR
+    n0["Hoje: validado localmente"] --> n1["terraform apply real (dev)"] --> n2["CI com terraform plan via OIDC"] --> n3["Dashboard com API real"] --> n4["Kubernetes real"] --> n5["Multi-cloud real (GCP)"]
 ```
 
 | Etapa | Detalhe |
@@ -427,30 +407,27 @@ Guia completo em [`docs/setup/local-dev-setup.md`](docs/setup/local-dev-setup.md
 ## 📁 Estrutura do repositório
 
 ```text
-terraform/         IaC: módulos (networking/compute/database/iam/security/
-                    monitoring/gcp/budget) + environments dev/staging/prod
-ansible/            Configuração Linux (roles, playbooks)
-powershell/         Automação Windows (módulo InfraOps, scripts, testes Pester)
-automation/         Controller Python: CLI, orquestrador self-healing,
-                    troubleshooting, inventário (boto3), metrics (exporter
-                    Prometheus), reports (SLO/incident), tests (74 pytest)
-observability/      Prometheus + Grafana (provisioning como código) +
-                    Loki/Promtail, docker-compose.yml, run-local.{sh,ps1}
-security/           Trivy scan scripts + security/sbom/ (CycloneDX/SPDX)
-policies/           Policy as Code: OPA/rego (Terraform) + Kyverno (K8s)
-database/           Schema MySQL (execuções, incidentes, inventário)
-dashboard/          Dashboard estático (HTML/JS/Bootstrap/Chart.js)
-notebooks/          6 notebooks Jupyter, um por etapa do roadmap
-kubernetes/         Manifests base dos workloads da plataforma (skeleton)
-helm/               Chart do automation-controller (com securityContext real)
-gitops/             Argo CD Applications (GitOps — ADR-002)
-workloads/          Workloads adicionais (ex.: serverless, não incorporado)
-tests/              Testes agregados (python/terraform/ansible)
-docs/               Arquitetura, ADRs (docs/decisions/), epics, setup, logs
-.github/workflows/  7 pipelines de CI/CD
-Dockerfile          Imagem do automation-controller (non-root, uid/gid 10001)
-Jenkinsfile         Pipeline alternativo, espelha os workflows do GitHub Actions
+Enterprise-Automation/
+├── terraform/
+│   ├── modules/            # networking, compute, database, iam, security, monitoring, gcp, budget
+│   └── environments/       # dev · staging · prod
+├── ansible/                # configuração Linux: inventory, playbooks, roles base/webserver
+├── powershell/             # automação Windows: módulo InfraOps, scripts, testes Pester
+├── automation/             # controller Python: CLI, self-healing, inventário boto3, métricas, 74 testes
+├── observability/          # Prometheus, Grafana (provisioning), Loki/Promtail, compose local
+├── security/               # scripts Trivy + sbom/ (CycloneDX/SPDX)
+├── policies/               # policy as code: opa/ (Terraform) · kyverno/ (K8s)
+├── database/               # schema MySQL: execuções, incidentes, inventário
+├── dashboard/              # dashboard estático (Bootstrap + Chart.js)
+├── notebooks/              # 6 notebooks, um por etapa do roadmap
+├── kubernetes/ · helm/     # manifests base · chart do automation-controller
+├── gitops/argocd/          # Argo CD Applications (ADR-002)
+├── docs/                   # arquitetura, decisions/ (ADRs), epics/, setup/, logs/
+├── .github/workflows/      # 7 pipelines de CI/CD
+└── Dockerfile · Jenkinsfile · requirements*.txt · SECURITY.md · CHANGELOG.md · LICENSE
 ```
+
+Não versionado (ver [`.gitignore`](.gitignore)): estado e planos do Terraform (`.terraform/`, `*.tfstate`, `*.tfplan`), `*.tfvars` reais (só os `.example` entram), caches Python, cobertura e ambientes virtuais.
 
 ---
 
