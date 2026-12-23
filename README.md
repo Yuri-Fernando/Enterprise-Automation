@@ -122,14 +122,18 @@ versão em [`CHANGELOG.md`](CHANGELOG.md).
 ## 🏗️ Arquitetura
 
 ```mermaid
-flowchart LR
-    PR["Pull Request"] --> GA["GitHub Actions<br/>7 workflows<br/>terraform · checkov · OPA · trivy"]
-    GA --> TF["Terraform Apply"]
-    TF --> CLOUD["AWS: VPC · EC2 · RDS<br/>GCP: módulo validado"]
-    CLOUD --> CFG["Ansible · PowerShell"]
-    CFG --> CTRL["Automation Controller<br/>health · inventory · remediation"]
-    CTRL --> DB[("MySQL<br/>execuções e incidentes")]
-    DB --> VIS["Dashboard · Prometheus<br/>Grafana · Loki"]
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        PR["Pull Request"] --> GA["GitHub Actions<br/>7 workflows<br/>terraform · checkov · OPA · trivy"] --> TF["Terraform Apply"] --> CLOUD["AWS: VPC · EC2 · RDS<br/>GCP: módulo validado"]
+    end
+    subgraph R2[" "]
+        direction LR
+        CFG["Ansible · PowerShell"] --> CTRL["Automation Controller<br/>health · inventory · remediation"] --> DB[("MySQL<br/>execuções e incidentes")] --> VIS["Dashboard · Prometheus<br/>Grafana · Loki"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 `*` `terraform apply` é uma etapa manual/deliberada (gera custo real). Por
@@ -413,7 +417,7 @@ Enterprise-Automation/
 │   └── environments/       # dev · staging · prod
 ├── ansible/                # configuração Linux: inventory, playbooks, roles base/webserver
 ├── powershell/             # automação Windows: módulo InfraOps, scripts, testes Pester
-├── automation/             # controller Python: CLI, self-healing, inventário boto3, métricas, 74 testes
+├── automation/             # controller Python: CLI, self-healing, inventário, 74 testes
 ├── observability/          # Prometheus, Grafana (provisioning), Loki/Promtail, compose local
 ├── security/               # scripts Trivy + sbom/ (CycloneDX/SPDX)
 ├── policies/               # policy as code: opa/ (Terraform) · kyverno/ (K8s)
